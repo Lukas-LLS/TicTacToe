@@ -438,13 +438,13 @@ public class TicTacToe extends Application {
      *
      * @param tiles    The list of tiles representing the current state of the board.
      * @param firstIdx The index of the first element in the line to check.
-     * @param endIdx   The index of the second element in the line to check.
+     * @param secondIdx   The index of the second element in the line to check.
      * @param emptyIdx The index of the third element in the line to check for being unoccupied.
      * @return True if the first two tiles in the line have the same state that is not NONE and the third tile is not occupied,
      * false otherwise.
      */
-    private boolean checkLine(List<Tile> tiles, int firstIdx, int endIdx, int emptyIdx) {
-        return haveSameNotNoneState(tiles.get(firstIdx), tiles.get(endIdx)) && tiles.get(emptyIdx).isNotOccupied();
+    private boolean checkLine(List<Tile> tiles, int firstIdx, int secondIdx, int emptyIdx) {
+        return haveSameNotNoneState(tiles.get(firstIdx), tiles.get(secondIdx)) && tiles.get(emptyIdx).isNotOccupied();
     }
 
     /**
