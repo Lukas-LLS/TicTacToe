@@ -403,42 +403,68 @@ public class TicTacToe extends Application {
         List<Tile> tiles = new ArrayList<>(fieldMap.values());
         tiles.sort(Comparator.comparingInt(Tile::getPosition));
 
-        // Check rows and columns for a winning move
-        for (int i = 0; i < 3; i++) {
-            // Rows
-            if (checkLine(tiles, i * 3, 1)) return i * 3 + 2;
-            if (checkLine(tiles, i * 3, 2)) return i * 3 + 1;
-            if (checkLine(tiles, i * 3 + 1, 1)) return i * 3;
+        // Balance so that all 3 values are one param at some time.
+        int result = -1;
 
-            // Columns
-            if (checkLine(tiles, i, 3)) return i + 6;
-            if (checkLine(tiles, i, 6)) return i + 3;
-            if (checkLine(tiles, i + 3, 3)) return i;
+        // Rows
+        for (int i = 0; i < 7; i += 3) {
+            if (result != -1) {
+                break;
+            }
+            result = runCheckOnPermutations(tiles, i, i + 1, i + 2);
         }
 
-        // Check diagonals for a winning move
-        if (checkLine(tiles, 0, 4)) return 8;
-        if (checkLine(tiles, 0, 8)) return 4;
-        if (checkLine(tiles, 4, 4)) return 0;
-        if (checkLine(tiles, 2, 4)) return 6;
-        if (checkLine(tiles, 2, 6)) return 4;
-        if (checkLine(tiles, 4, 6)) return 2;
+        // Columns
+        for (int i = 0; i < 3; i++) {
+            if (result != -1) {
+                break;
+            }
+            result = runCheckOnPermutations(tiles, i, i + 3, i + 6);
+        }
+
+        // Diagonals
+        if (result == -1) {
+            result = runCheckOnPermutations(tiles, 0, 4, 8);
+        }
+        if (result == -1) {
+            result = runCheckOnPermutations(tiles, 2, 4, 6);
+        }
 
         // No winning move found
-        return -1;
+        return result;
     }
 
     /**
      * Checks if a line of tiles has the same state that is not NONE and the third tile in the line is not occupied.
      *
-     * @param tiles The list of tiles representing the current state of the board.
-     * @param start The starting index of the line to check.
-     * @param step  The step size to move from the start index to check the line.
-     * @return true if the first two tiles in the line have the same state that is not NONE and the third tile is not occupied,
+     * @param tiles    The list of tiles representing the current state of the board.
+     * @param firstIdx The index of the first element in the line to check.
+     * @param endIdx   The index of the second element in the line to check.
+     * @param emptyIdx The index of the third element in the line to check for being unoccupied.
+     * @return True if the first two tiles in the line have the same state that is not NONE and the third tile is not occupied,
      * false otherwise.
      */
-    private boolean checkLine(List<Tile> tiles, int start, int step) {
-        return haveSameNotNoneState(tiles.get(start), tiles.get(start + step)) && tiles.get(start + 2 * step).isNotOccupied();
+    private boolean checkLine(List<Tile> tiles, int firstIdx, int endIdx, int emptyIdx) {
+        return haveSameNotNoneState(tiles.get(firstIdx), tiles.get(endIdx)) && tiles.get(emptyIdx).isNotOccupied();
+    }
+
+    /**
+     * Checks all permutations of the given indices to find a winning move.
+     *
+     * @param tiles The list of tiles representing the current state of the board.
+     * @param x     The index of one of the elements in the line to check.
+     * @param y     The index of another element in the line to check.
+     * @param z     The index of yet another element in the line to check.
+     * @return The index of the winning move if found, otherwise -1.
+     */
+    private int runCheckOnPermutations(List<Tile> tiles, int x, int y, int z) {
+        if (checkLine(tiles, x, y, z)) return z;
+        if (checkLine(tiles, x, z, y)) return y;
+        if (checkLine(tiles, y, z, x)) return x;
+        if (checkLine(tiles, y, x, z)) return z;
+        if (checkLine(tiles, z, x, y)) return y;
+        if (checkLine(tiles, z, y, x)) return x;
+        return -1;
     }
 
     /**
