@@ -404,7 +404,7 @@ public class TicTacToe extends Application {
         tiles.sort(Comparator.comparingInt(Tile::getPosition));
 
         // Track the first available winning move found in any row/column/diagonal
-        int result = -1
+        int result = -1;
         // Rows
         for (int i = 0; i < 7; i += 3) {
             if (result != -1) {
